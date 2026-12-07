@@ -2622,7 +2622,19 @@
     loadLevelConfig(0); // Preload board geometry for backdrop
     bindUIEvents();
     syncAudioUI();
-    setGameState(STATES.MAIN_MENU);
+
+    const params = typeof URLSearchParams !== 'undefined' && window.location
+      ? new URLSearchParams(window.location.search || '')
+      : null;
+    const viewParam = params ? params.get('view') : null;
+    if (viewParam === 'levels') {
+      setGameState(STATES.LEVEL_SELECT);
+    } else if (viewParam === 'play') {
+      startLevel(game.progress.unlockedLevel - 1);
+    } else {
+      setGameState(STATES.MAIN_MENU);
+    }
+
     requestAnimationFrame(gameLoop);
   }
 
