@@ -1,0 +1,19 @@
+{
+  "name": "marimba-abacus",
+  "version": "1.0.0",
+  "description": "G1747: Marimba Abacus — 6-level 2D percussion amphitheater puzzle game built with HTML5 Canvas, CSS3, JavaScript, and Web Audio API.",
+  "main": "script.js",
+  "scripts": {
+    "test": "node test/verify.js",
+    "lint:syntax": "node --check script.js"
+  },
+  "keywords": [
+    "html5-canvas",
+    "puzzle-game",
+    "marimba",
+    "abacus",
+    "web-audio",
+    "javascript"
+  ],
+  "license": "MIT"
+}
