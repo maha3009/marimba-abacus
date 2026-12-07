@@ -1944,7 +1944,18 @@
       const isOver = sums[c] > cfg.targets[c];
 
       // Column resonator vertical brass rod
-      ctx.strokeStyle = isBalanced ? 'rgba(61, 214, 163, 0.75)' : 'rgba(212, 155, 53, 0.42)';
+      if (isBalanced) {
+        ctx.save();
+        const waveAmp = 4 + Math.sin(game.ambientTime * 5 + c) * 2;
+        ctx.strokeStyle = 'rgba(61, 214, 163, 0.28)';
+        ctx.lineWidth = 10 + waveAmp;
+        ctx.beginPath();
+        ctx.moveTo(colCenterX, b.y + 8);
+        ctx.lineTo(colCenterX, b.y + b.h - 8);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.strokeStyle = isBalanced ? 'rgba(61, 214, 163, 0.85)' : 'rgba(212, 155, 53, 0.42)';
       ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.moveTo(colCenterX, b.y + 8);
