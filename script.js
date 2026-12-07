@@ -1998,6 +1998,13 @@
       ctx.lineTo(colCenterX, b.y + b.h - 8);
       ctx.stroke();
 
+      // Musical pitch label above target plaque
+      const pitchNotes = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5'];
+      ctx.fillStyle = isBalanced ? 'rgba(61, 214, 163, 0.85)' : 'rgba(255, 209, 102, 0.55)';
+      ctx.font = '700 10px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`♪ ${pitchNotes[c % pitchNotes.length]}`, colCenterX, b.y - 54);
+
       // Target Plaque (Top)
       const plaqueW = Math.min(86, b.cellW - 10);
       ctx.fillStyle = isBalanced ? 'rgba(61, 214, 163, 0.2)' : 'rgba(18, 10, 14, 0.85)';
@@ -2026,6 +2033,16 @@
       drawRoundedRect(colCenterX - plaqueW / 2, b.y + b.h + 12, plaqueW, 38, 9);
       ctx.fill();
       ctx.stroke();
+
+      // Live fill meter bar inside bottom of Current Plaque
+      const fillRatio = cfg.targets[c] > 0 ? Math.min(1, Math.max(0, sums[c] / cfg.targets[c])) : 0;
+      const meterW = plaqueW - 14;
+      const meterX = colCenterX - meterW / 2;
+      const meterY = b.y + b.h + 46;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.fillRect(meterX, meterY, meterW, 3);
+      ctx.fillStyle = isBalanced ? '#3dd6a3' : isOver ? '#ff6b6b' : '#ffd166';
+      ctx.fillRect(meterX, meterY, meterW * fillRatio, 3);
 
       const delta = cfg.targets[c] - sums[c];
       const deltaLabel = isBalanced ? 'BALANCED ✓' : isOver ? `OVER +${Math.abs(delta)}` : `NEED +${delta}`;
