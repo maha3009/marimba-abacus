@@ -1482,8 +1482,21 @@
   }
 
   function handleKeyDown(e) {
-    // Allow menu navigation in menu states
-    if (game.state === STATES.MAIN_MENU || game.state === STATES.LEVEL_SELECT) {
+    const rulesModal = document.getElementById('modal-rules');
+    const resetModal = document.getElementById('modal-reset-confirm');
+    const rulesOpen = !!(rulesModal && rulesModal.classList.contains('active'));
+    const resetOpen = !!(resetModal && resetModal.classList.contains('active'));
+
+    if (resetOpen) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeResetConfirmModal();
+      }
+      return;
+    }
+
+    // Allow menu navigation in menu states when no modal is open
+    if (!rulesOpen && (game.state === STATES.MAIN_MENU || game.state === STATES.LEVEL_SELECT)) {
       if (handleMenuNavigation(e)) return;
     }
 
@@ -2576,6 +2589,16 @@
     stateBeforeRules = null;
   }
 
+  function openResetConfirmModal() {
+    const modal = document.getElementById('modal-reset-confirm');
+    if (modal) modal.classList.add('active');
+  }
+
+  function closeResetConfirmModal() {
+    const modal = document.getElementById('modal-reset-confirm');
+    if (modal) modal.classList.remove('active');
+  }
+
   function bindUIEvents() {
     // Rules modal triggers
     const rulesMenuBtn = document.getElementById('btn-rules-menu');
@@ -2593,8 +2616,19 @@
       setGameState(STATES.LEVEL_SELECT);
     });
     document.getElementById('btn-reset-progress').addEventListener('click', () => {
-      resetSavedProgress();
+      openResetConfirmModal();
     });
+    const confirmResetBtn = document.getElementById('btn-confirm-reset');
+    const cancelResetBtn = document.getElementById('btn-cancel-reset');
+    if (confirmResetBtn) {
+      confirmResetBtn.addEventListener('click', () => {
+        resetSavedProgress();
+        closeResetConfirmModal();
+      });
+    }
+    if (cancelResetBtn) {
+      cancelResetBtn.addEventListener('click', closeResetConfirmModal);
+    }
 
     // Level Select
     document.getElementById('btn-back-to-menu').addEventListener('click', () => {

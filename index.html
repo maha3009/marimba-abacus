@@ -72,13 +72,12 @@
       <!-- STATE: MAIN MENU -->
       <section id="screen-main-menu" class="overlay-screen active" role="dialog" aria-label="Main Menu">
         <div class="menu-card glass-panel">
-          <div class="menu-audio-corner">
-            <button id="btn-mute-menu" class="icon-btn" type="button" aria-label="Toggle Mute">🔊</button>
+          <div class="menu-audio-corner audio-control">
+            <button id="btn-mute-menu" class="icon-btn" type="button" aria-label="Toggle Mute" title="Mute / Unmute">🔊</button>
             <input id="volume-slider-menu" class="volume-slider" type="range" min="0" max="100" value="65" aria-label="Volume" />
           </div>
 
           <img src="assets/marimba-crest.svg" alt="Marimba Abacus Crest" class="crest-logo" />
-          <div class="game-id-tag">G1747 • PERCUSSION PUZZLE</div>
           <h1 class="game-title">MARIMBA ABACUS</h1>
           <p class="game-subtitle">
             Slide carved resonance beads across the amphitheater abacus, balance every column's target sum, and outmaneuver acoustic dampeners before the ledger locks.
@@ -250,6 +249,21 @@
           </ul>
           <div class="modal-actions">
             <button id="btn-close-rules" class="primary-btn" type="button">Got It</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESET PROGRESS CONFIRMATION MODAL -->
+      <section id="modal-reset-confirm" class="overlay-screen" role="dialog" aria-label="Confirm Reset Saved Progress">
+        <div class="modal-card glass-panel danger-border">
+          <div class="game-id-tag danger-tag">CONFIRM RESET</div>
+          <h2 class="panel-title">Reset Saved Progress?</h2>
+          <p class="modal-subtitle">
+            This will permanently clear your unlocked stages, star ratings, best times, and total score.
+          </p>
+          <div class="modal-actions">
+            <button id="btn-confirm-reset" class="danger-btn" type="button">Yes, Reset Progress</button>
+            <button id="btn-cancel-reset" class="secondary-btn" type="button">Cancel</button>
           </div>
         </div>
       </section>

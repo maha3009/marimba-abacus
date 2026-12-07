@@ -84,6 +84,7 @@ function createMockEnvironment(initialStorage = null, locationSearch = '') {
     'hud-timer', 'hud-mistakes-box', 'hud-mistakes', 'hud-tempo-box', 'hud-tempo',
     'screen-main-menu', 'screen-level-select', 'screen-paused',
     'screen-level-complete', 'screen-game-over', 'screen-final-victory', 'modal-rules',
+    'modal-reset-confirm', 'btn-confirm-reset', 'btn-cancel-reset',
     'menu-unlocked-count', 'menu-stars-count', 'menu-total-score', 'btn-play-label',
     'level-grid', 'pause-level-info', 'complete-level-name', 'complete-stars',
     'complete-base-score', 'complete-time-bonus', 'complete-level-score',
@@ -327,6 +328,43 @@ function createMockEnvironment(initialStorage = null, locationSearch = '') {
   const envPlay = createMockEnvironment(null, '?view=play');
   assert.strictEqual(envPlay.api.getState(), 'PLAYING', '?view=play launches gameplay directly');
   assert.strictEqual(envPlay.api.getCurrentLevel(), 1);
+}
+
+// 5. Verify badge removal in HTML, saved player progress preservation, and reset confirmation flow
+{
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.ok(!html.includes('G1747 • PERCUSSION PUZZLE'), 'G1747 • PERCUSSION PUZZLE badge removed');
+  assert.ok(!html.includes('PERCUSSION PUZZLE'), 'PERCUSSION PUZZLE text removed from badge');
+  assert.ok(html.includes('<h1 class="game-title">MARIMBA ABACUS</h1>'), 'Main heading preserved');
+
+  const saved = new Map([
+    ['marimba_abacus_g1747_save_v1', JSON.stringify({
+      unlockedLevel: 3,
+      totalScore: 3158,
+      levelBestScores: [1500, 1658, 0, 0, 0, 0],
+      levelStars: [3, 3, 0, 0, 0, 0]
+    })]
+  ]);
+  const env = createMockEnvironment(saved);
+  assert.strictEqual(env.elements.get('menu-unlocked-count').textContent, '3 / 6');
+  assert.strictEqual(env.elements.get('menu-stars-count').textContent, '6 / 18');
+  assert.strictEqual(env.elements.get('menu-total-score').textContent, '3,158');
+
+  // Clicking Reset opens confirmation modal without wiping saved progress
+  env.elements.get('btn-reset-progress').click();
+  assert.ok(env.elements.get('modal-reset-confirm').classList.contains('active'), 'Confirmation modal opens');
+  assert.strictEqual(env.api.getProgress().unlockedLevel, 3, 'Progress preserved before confirmation');
+
+  // Cancel preserves progress
+  env.elements.get('btn-cancel-reset').click();
+  assert.ok(!env.elements.get('modal-reset-confirm').classList.contains('active'));
+  assert.strictEqual(env.api.getProgress().unlockedLevel, 3, 'Cancel keeps saved progress');
+
+  // Confirm resets progress
+  env.elements.get('btn-reset-progress').click();
+  env.elements.get('btn-confirm-reset').click();
+  assert.ok(!env.elements.get('modal-reset-confirm').classList.contains('active'));
+  assert.strictEqual(env.api.getProgress().unlockedLevel, 1, 'Confirm resets progress');
 }
 
 console.log('Marimba Abacus test suite passed: all 6 levels, mechanics, and state transitions verified.');
