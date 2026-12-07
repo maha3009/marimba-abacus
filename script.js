@@ -1601,6 +1601,7 @@
       const cfg = game.levelConfig;
       dom.pauseLevelInfo.textContent = `Level ${cfg.id} — ${cfg.name}`;
     } else if (newState === STATES.PLAYING) {
+      game.lastFrameTime = 0;
       if (!AudioEngine.musicTimer) {
         AudioEngine.startMusic(game.currentLevelIndex);
       }
@@ -2584,6 +2585,15 @@
       canvas.addEventListener('mousedown', handleMouseDown);
       window.addEventListener('mousemove', handleMouseMove);
       window.addEventListener('mouseup', handleMouseUp);
+    }
+
+    // Auto-pause when tab loses visibility during active gameplay
+    if (document.addEventListener) {
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && game.state === STATES.PLAYING && !game.finaleAnim.active) {
+          setGameState(STATES.PAUSED);
+        }
+      });
     }
   }
 
