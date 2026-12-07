@@ -1861,6 +1861,27 @@
       ctx.stroke();
     }
 
+    // Floating ambient amphitheater motes & musical notes
+    ctx.save();
+    for (let m = 0; m < 12; m++) {
+      const speed = 14 + (m % 4) * 5;
+      const mx = ((m * 113 + game.ambientTime * speed * 0.45) % (W + 40)) - 20;
+      const my = ((m * 79 - game.ambientTime * speed + H * 2) % H);
+      const pulse = 0.14 + 0.12 * Math.sin(game.ambientTime * 1.8 + m);
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = t.accent;
+      if (m % 3 === 0) {
+        ctx.font = '700 18px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(m % 6 === 0 ? '♫' : '♪', mx, my);
+      } else {
+        ctx.beginPath();
+        ctx.arc(mx, my, 2.2 + (m % 3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
     // Stage floor crescent
     const floorGrad = ctx.createLinearGradient(0, H - 90, 0, H);
     floorGrad.addColorStop(0, 'rgba(0,0,0,0)');
