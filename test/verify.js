@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..');
 const scriptPath = path.join(ROOT, 'script.js');
 const code = fs.readFileSync(scriptPath, 'utf8');
 
-function createMockEnvironment(initialStorage = null) {
+function createMockEnvironment(initialStorage = null, locationSearch = '') {
   const elements = new Map();
   const storage = initialStorage ? new Map(initialStorage) : new Map();
   const windowListeners = {};
@@ -87,7 +87,7 @@ function createMockEnvironment(initialStorage = null) {
     'menu-unlocked-count', 'menu-stars-count', 'menu-total-score', 'btn-play-label',
     'level-grid', 'pause-level-info', 'complete-level-name', 'complete-stars',
     'complete-base-score', 'complete-time-bonus', 'complete-level-score',
-    'complete-total-score', 'btn-next-level', 'gameover-reason', 'gameover-stage',
+    'complete-performance', 'complete-total-score', 'btn-next-level', 'gameover-reason', 'gameover-stage',
     'gameover-cols', 'gameover-total-score', 'victory-total-score',
     'victory-total-stars', 'victory-rank', 'victory-stage-list',
     'btn-mute-hud', 'btn-mute-menu', 'btn-mute-pause',
@@ -107,7 +107,8 @@ function createMockEnvironment(initialStorage = null) {
   });
 
   const sandbox = {
-    console, Math, Number, String, Array, Set, Map, JSON, Object,
+    console, Math, Number, String, Array, Set, Map, JSON, Object, URLSearchParams,
+    location: { search: locationSearch },
     setTimeout: (fn) => { fn(); return 1; },
     clearTimeout: () => {},
     setInterval: () => 1,
@@ -266,6 +267,9 @@ function createMockEnvironment(initialStorage = null) {
   env.pressKey('ArrowDown'); // (0,2) -> Col0=4, Col1=3
   assert.strictEqual(env.api.getState(), 'LEVEL_COMPLETE');
   assert.strictEqual(env.api.getProgress().unlockedLevel, 2);
+  assert.ok(env.elements.get('complete-performance').textContent.includes('moves'), 'Performance breakdown rendered');
+  assert.ok(env.api.getProgress().levelBestMoves[0] > 0, 'Best moves persisted');
+  assert.ok(env.api.getProgress().levelBestTimes[0] > 0, 'Best clear time persisted');
 
   // Advance to Level 2, test visibility auto-pause, timer Game Over, and R restart
   env.elements.get('btn-next-level').click();
@@ -313,6 +317,16 @@ function createMockEnvironment(initialStorage = null) {
   assert.strictEqual(env.api.getCurrentLevel(), 6);
   env.tick(10, 0.05);
   assert.ok(parseFloat(env.elements.get('hud-tempo').textContent) > 1.0, 'Level 6 tempo scales upward');
+}
+
+// 4. Verify URL launch views (?view=levels, ?view=play)
+{
+  const envLevels = createMockEnvironment(null, '?view=levels');
+  assert.strictEqual(envLevels.api.getState(), 'LEVEL_SELECT', '?view=levels opens Level Select');
+
+  const envPlay = createMockEnvironment(null, '?view=play');
+  assert.strictEqual(envPlay.api.getState(), 'PLAYING', '?view=play launches gameplay directly');
+  assert.strictEqual(envPlay.api.getCurrentLevel(), 1);
 }
 
 console.log('Marimba Abacus test suite passed: all 6 levels, mechanics, and state transitions verified.');
