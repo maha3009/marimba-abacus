@@ -772,6 +772,7 @@
     game.shakeIntensity = 0;
     game.tempoMultiplier = 1.0;
     game.lastWarningSecond = -1;
+    game.stageBannerTimer = 2.2;
     game.particles = [];
     game.ripples = [];
     game.floatingTexts = [];
@@ -2392,6 +2393,29 @@
     }
   }
 
+  function renderStageIntroBanner(cfg) {
+    if (!game.stageBannerTimer || game.stageBannerTimer <= 0) return;
+    const alpha = Math.min(1, game.stageBannerTimer / 0.65);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const bw = 390;
+    const bh = 38;
+    const bx = (canvas.width - bw) / 2;
+    const by = 14;
+    ctx.fillStyle = 'rgba(20, 11, 16, 0.88)';
+    ctx.strokeStyle = 'rgba(255, 209, 102, 0.65)';
+    ctx.lineWidth = 1.5;
+    drawRoundedRect(bx, by, bw, bh, 999);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '800 13px "Palatino Linotype", Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`STAGE ${cfg.id} • ${cfg.name.toUpperCase()}`, canvas.width / 2, by + 23);
+    ctx.restore();
+  }
+
   function renderFinaleOverlay() {
     if (!game.finaleAnim.active) return;
     const cfg = game.levelConfig;
@@ -2435,6 +2459,7 @@
       renderBeads();
       renderMalletCursor();
       renderParticlesAndTexts();
+      renderStageIntroBanner(cfg);
       renderFinaleOverlay();
     }
     ctx.restore();
@@ -2459,6 +2484,9 @@
 
     if (game.invulnTimer > 0) game.invulnTimer = Math.max(0, game.invulnTimer - dt);
     if (game.shakeTimer > 0) game.shakeTimer = Math.max(0, game.shakeTimer - dt);
+    if (game.stageBannerTimer > 0 && game.state === STATES.PLAYING) {
+      game.stageBannerTimer = Math.max(0, game.stageBannerTimer - dt);
+    }
 
     // Update particles & floating texts
     for (let i = game.particles.length - 1; i >= 0; i--) {
