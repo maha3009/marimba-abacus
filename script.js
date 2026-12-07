@@ -2374,11 +2374,32 @@
       }
     });
 
-    // Keyboard & Pointer Input
+    // Keyboard & Pointer Input (supports mouse, trackpad, stylus, and touch)
     window.addEventListener('keydown', handleKeyDown);
-    canvas.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    if (window.PointerEvent) {
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        game.pointerId = e.pointerId;
+        handleMouseDown(e);
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (game.pointerId !== null && e.pointerId !== game.pointerId) return;
+        handleMouseMove(e);
+      });
+      window.addEventListener('pointerup', (e) => {
+        if (game.pointerId !== null && e.pointerId !== game.pointerId) return;
+        game.pointerId = null;
+        handleMouseUp();
+      });
+      window.addEventListener('pointercancel', () => {
+        game.pointerId = null;
+        handleMouseUp();
+      });
+    } else {
+      canvas.addEventListener('mousedown', handleMouseDown);
+      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mouseup', handleMouseUp);
+    }
   }
 
   function initGame() {

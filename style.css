@@ -214,6 +214,7 @@ html, body {
   box-shadow: var(--shadow-deep);
   background: #180e14;
   cursor: grab;
+  touch-action: none;
 }
 
 #game-canvas.dragging {
