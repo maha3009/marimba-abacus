@@ -540,6 +540,7 @@
     pauseLevelInfo: document.getElementById('pause-level-info'),
     completeLevelName: document.getElementById('complete-level-name'),
     completeStars: document.getElementById('complete-stars'),
+    completePerformance: document.getElementById('complete-performance'),
     completeBaseScore: document.getElementById('complete-base-score'),
     completeTimeBonus: document.getElementById('complete-time-bonus'),
     completeLevelScore: document.getElementById('complete-level-score'),
@@ -1170,6 +1171,9 @@
       AudioEngine.playLevelComplete();
       dom.completeLevelName.textContent = `Level ${cfg.id} — ${cfg.name}`;
       dom.completeStars.innerHTML = renderStarsHTML(result.stars);
+      if (dom.completePerformance) {
+        dom.completePerformance.textContent = `${game.moves} moves • ${clearTime}s • ${game.mistakes} mistakes`;
+      }
       dom.completeBaseScore.textContent = `+${result.baseAndMoves.toLocaleString()}`;
       dom.completeTimeBonus.textContent = `+${result.timeAndAccuracyBonus.toLocaleString()}`;
       dom.completeLevelScore.textContent = result.levelScore.toLocaleString();
