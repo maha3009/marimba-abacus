@@ -1709,9 +1709,10 @@
     dom.ledgerBar.innerHTML = sums
       .map((sum, idx) => {
         const target = cfg.targets[idx];
-        const cls = sum === target ? 'balanced' : sum > target ? 'over' : '';
-        const icon = sum === target ? '✓' : '';
-        return `<div class="ledger-chip ${cls}">Col ${idx + 1}: <strong>${sum} / ${target}</strong> ${icon}</div>`;
+        const delta = target - sum;
+        const cls = delta === 0 ? 'balanced' : delta < 0 ? 'over' : '';
+        const statusText = delta === 0 ? '✓' : delta > 0 ? `(+${delta})` : `(${delta})`;
+        return `<div class="ledger-chip ${cls}">Col ${idx + 1}: <strong>${sum} / ${target}</strong> <span>${statusText}</span></div>`;
       })
       .join('');
   }
@@ -1921,9 +1922,11 @@
       ctx.fill();
       ctx.stroke();
 
+      const delta = cfg.targets[c] - sums[c];
+      const deltaLabel = isBalanced ? 'BALANCED ✓' : isOver ? `OVER +${Math.abs(delta)}` : `NEED +${delta}`;
       ctx.fillStyle = isBalanced ? '#3dd6a3' : isOver ? '#ff6b6b' : '#b8a496';
       ctx.font = '700 10px "Segoe UI", sans-serif';
-      ctx.fillText(isBalanced ? 'BALANCED ✓' : 'CURRENT', colCenterX, b.y + b.h + 26);
+      ctx.fillText(deltaLabel, colCenterX, b.y + b.h + 26);
       ctx.fillStyle = isBalanced ? '#3dd6a3' : isOver ? '#ff8a8a' : '#fff5e4';
       ctx.font = '800 16px "Segoe UI", sans-serif';
       ctx.fillText(String(sums[c]), colCenterX, b.y + b.h + 44);
