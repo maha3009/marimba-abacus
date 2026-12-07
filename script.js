@@ -2251,13 +2251,23 @@
       ctx.stroke();
       ctx.restore();
 
-      // Bead value numeral
+      // Bead value numeral & tactile dot pips for accessibility
       ctx.fillStyle = '#1b0f13';
       ctx.font = '900 18px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(bead.value), cx, cy + 1);
+      ctx.fillText(String(bead.value), cx, cy - 2);
       ctx.textBaseline = 'alphabetic';
+
+      const pipCount = Math.min(7, bead.value);
+      const pipSpacing = 5.2;
+      const startX = cx - ((pipCount - 1) * pipSpacing) / 2;
+      ctx.fillStyle = 'rgba(27, 15, 19, 0.72)';
+      for (let p = 0; p < pipCount; p++) {
+        ctx.beginPath();
+        ctx.arc(startX + p * pipSpacing, cy + ry * 0.48, 1.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 
