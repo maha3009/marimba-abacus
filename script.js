@@ -520,6 +520,7 @@
     hudMistakes: document.getElementById('hud-mistakes'),
     hudTempoBox: document.getElementById('hud-tempo-box'),
     hudTempo: document.getElementById('hud-tempo'),
+    ariaAnnouncer: document.getElementById('aria-announcer'),
 
     screens: {
       [STATES.MAIN_MENU]: document.getElementById('screen-main-menu'),
@@ -1604,6 +1605,18 @@
       game.lastFrameTime = 0;
       if (!AudioEngine.musicTimer) {
         AudioEngine.startMusic(game.currentLevelIndex);
+      }
+    }
+    if (dom.ariaAnnouncer) {
+      const cfg = game.levelConfig;
+      if (newState === STATES.PLAYING && cfg) {
+        dom.ariaAnnouncer.textContent = `Playing Level ${cfg.id}: ${cfg.name}`;
+      } else if (newState === STATES.LEVEL_COMPLETE && cfg) {
+        dom.ariaAnnouncer.textContent = `Level ${cfg.id} complete!`;
+      } else if (newState === STATES.GAME_OVER) {
+        dom.ariaAnnouncer.textContent = 'Game over.';
+      } else if (newState === STATES.FINAL_VICTORY) {
+        dom.ariaAnnouncer.textContent = 'Final victory achieved across all six stages!';
       }
     }
   }
