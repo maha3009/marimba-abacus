@@ -1836,7 +1836,8 @@
     });
   }
 
-  function drawRoundedRect(x, y, w, h, r) {
+  function drawRoundedRect(x, y, w, h, radius) {
+    const r = Math.max(0, Math.min(radius, w / 2, h / 2));
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.lineTo(x + w - r, y);
@@ -2402,8 +2403,8 @@
     const alpha = Math.min(1, game.stageBannerTimer / 0.65);
     ctx.save();
     ctx.globalAlpha = alpha;
-    const bw = 390;
-    const bh = 38;
+    const bw = 280;
+    const bh = 34;
     const bx = (canvas.width - bw) / 2;
     const by = 14;
     ctx.fillStyle = 'rgba(20, 11, 16, 0.88)';
