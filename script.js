@@ -1544,6 +1544,13 @@
       return;
     }
 
+    if (game.state === STATES.FINAL_VICTORY && Math.random() < dt * 7) {
+      const randCol = Math.floor(Math.random() * game.levelConfig.cols);
+      const randRow = Math.floor(Math.random() * game.levelConfig.rows);
+      const colors = ['#ffd166', '#3dd6a3', '#ff9f43', '#a78bfa'];
+      spawnBurst(randCol, randRow, colors[Math.floor(Math.random() * colors.length)], 10);
+    }
+
     if (game.state !== STATES.PLAYING) return;
 
     AudioEngine.init();
@@ -2412,6 +2419,13 @@
       ft.y -= 28 * dt;
       ft.life -= dt;
       if (ft.life <= 0) game.floatingTexts.splice(i, 1);
+    }
+
+    if (game.state === STATES.FINAL_VICTORY && Math.random() < dt * 7) {
+      const randCol = Math.floor(Math.random() * game.levelConfig.cols);
+      const randRow = Math.floor(Math.random() * game.levelConfig.rows);
+      const colors = ['#ffd166', '#3dd6a3', '#ff9f43', '#a78bfa'];
+      spawnBurst(randCol, randRow, colors[Math.floor(Math.random() * colors.length)], 10);
     }
 
     if (game.state !== STATES.PLAYING) return;
