@@ -2164,11 +2164,33 @@
       ctx.stroke();
       ctx.restore();
 
-      // Acoustic mute bars icon
+      // Proximity warning pulse when player's mallet is near this dampener
+      const dCol = d.axis === 'h' ? d.pos : d.lane;
+      const dRow = d.axis === 'h' ? d.lane : d.pos;
+      const dist = Math.hypot(dCol - game.mallet.col, dRow - game.mallet.row);
+      if (dist <= 1.35) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 190, 92, 0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(rw, rh) * (0.72 + Math.sin(game.ambientTime * 12) * 0.08), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Acoustic mute bars icon & travel direction indicator
       ctx.fillStyle = '#ffe5e5';
       ctx.fillRect(cx - 10, cy - 8, 4, 16);
       ctx.fillRect(cx - 2, cy - 11, 4, 22);
       ctx.fillRect(cx + 6, cy - 8, 4, 16);
+
+      ctx.fillStyle = '#ffd166';
+      ctx.font = '800 10px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      const arrow = d.axis === 'h' ? (d.dir > 0 ? '▸' : '◂') : (d.dir > 0 ? '▾' : '▴');
+      const axOff = d.axis === 'h' ? d.dir * (rw * 0.5 + 8) : 0;
+      const ayOff = d.axis === 'v' ? d.dir * (rh * 0.5 + 10) : 3;
+      ctx.fillText(arrow, cx + axOff, cy + ayOff);
     }
   }
 
