@@ -1903,18 +1903,22 @@
     ctx.fillStyle = floorGrad;
     ctx.fillRect(0, H - 90, W, 90);
 
-    // Amphitheater subtitle banner at top-left of canvas
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.font = '600 12px "Segoe UI", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(`AMPHITHEATER: ${t.label.toUpperCase()}`, 24, 28);
+    const showBoard = game.state !== STATES.MAIN_MENU && game.state !== STATES.LEVEL_SELECT;
 
-    // Level 1 quick inline callout
-    if (cfg.id === 1) {
-      ctx.fillStyle = 'rgba(255, 209, 102, 0.88)';
-      ctx.font = '600 13px "Segoe UI", sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText('Tip: Slide beads below the Gold Ledger Bar to add to Column Sum!', W - 24, 28);
+    // Amphitheater subtitle banner at top-left of canvas
+    if (showBoard) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.font = '600 12px "Segoe UI", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`AMPHITHEATER: ${t.label.toUpperCase()}`, 24, 28);
+
+      // Level 1 quick inline callout
+      if (cfg.id === 1) {
+        ctx.fillStyle = 'rgba(255, 209, 102, 0.88)';
+        ctx.font = '600 13px "Segoe UI", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('Tip: Slide beads below the Gold Ledger Bar to add to Column Sum!', W - 24, 28);
+      }
     }
   }
 
@@ -2367,7 +2371,7 @@
     }
 
     renderAmphitheaterBackdrop(cfg);
-    if (game.levelConfig) {
+    if (game.levelConfig && game.state !== STATES.MAIN_MENU && game.state !== STATES.LEVEL_SELECT) {
       renderAbacusBoard(cfg);
       renderDampeners();
       renderBeads();
