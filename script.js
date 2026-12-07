@@ -611,6 +611,7 @@
 
     // Effects & Finale
     particles: [],
+    ripples: [],
     floatingTexts: [],
     finaleAnim: {
       active: false,
@@ -772,6 +773,7 @@
     game.tempoMultiplier = 1.0;
     game.lastWarningSecond = -1;
     game.particles = [];
+    game.ripples = [];
     game.floatingTexts = [];
     game.finaleAnim = {
       active: false,
@@ -1241,6 +1243,7 @@
       });
 
       triggerTileStep(nextCol, nextRow);
+      spawnRipple(nextCol, nextRow, (BEAD_PALETTE[held.value] && BEAD_PALETTE[held.value].fill) || '#ffd166');
       AudioEngine.playBeadSlide(held.value, nextCol);
       awardColumnBonuses();
       updateGameplayHUD();
@@ -1302,6 +1305,7 @@
       game.heldBeadId = null;
       game.heldBeadOrigin = null;
       game.mallet.strikeAnim = 1.0;
+      spawnRipple(held.col, held.row, '#ffd166');
       AudioEngine.playBeadSlide(held.value, held.col);
       awardColumnBonuses();
       renderColumnLedgerChips();
@@ -1313,6 +1317,7 @@
         game.heldBeadOrigin = { col: targetBead.col, row: targetBead.row };
         game.mallet.strikeAnim = 1.0;
         targetBead.pulse = 1;
+        spawnRipple(targetBead.col, targetBead.row, '#ffd166');
         AudioEngine.playBeadPickup(targetBead.value);
       } else {
         AudioEngine.playIncorrectMove();
@@ -1799,6 +1804,19 @@
         color
       });
     }
+  }
+
+  function spawnRipple(col, row, color = '#ffd166') {
+    const b = game.boardRect;
+    game.ripples.push({
+      x: b.x + (col + 0.5) * b.cellW,
+      y: b.y + (row + 0.5) * b.cellH,
+      radius: 12,
+      maxRadius: Math.min(b.cellW, b.cellH) * 0.65,
+      life: 0.42,
+      maxLife: 0.42,
+      color
+    });
   }
 
   function spawnFloatingText(col, row, text, color) {
@@ -2319,6 +2337,19 @@
   }
 
   function renderParticlesAndTexts() {
+    for (const r of game.ripples) {
+      const pct = 1 - r.life / r.maxLife;
+      const rad = r.radius + (r.maxRadius - r.radius) * pct;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, r.life / r.maxLife) * 0.75;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     for (const p of game.particles) {
       const alpha = Math.max(0, p.life / p.maxLife);
       ctx.save();
@@ -2420,6 +2451,10 @@
       p.vy += 220 * dt;
       p.life -= dt;
       if (p.life <= 0) game.particles.splice(i, 1);
+    }
+    for (let i = game.ripples.length - 1; i >= 0; i--) {
+      game.ripples[i].life -= dt;
+      if (game.ripples[i].life <= 0) game.ripples.splice(i, 1);
     }
     for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
       const ft = game.floatingTexts[i];
