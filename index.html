@@ -46,6 +46,9 @@
           <button id="btn-mute-hud" class="icon-btn" type="button" aria-label="Toggle Mute" title="Mute / Unmute">🔊</button>
           <input id="volume-slider-hud" class="volume-slider" type="range" min="0" max="100" value="65" aria-label="Volume" />
         </div>
+        <button id="btn-rules-hud" class="hud-btn" type="button" title="How to Play (H)">
+          <span>?</span> Rules
+        </button>
         <button id="btn-undo-hud" class="hud-btn" type="button" title="Undo Bead Slide (Z)">
           <span>↩</span> Undo
         </button>
@@ -96,7 +99,10 @@
             <button id="btn-level-select" class="secondary-btn menu-focusable" type="button" data-focus-idx="1">
               <span>🎼</span> Select Level (1–6)
             </button>
-            <button id="btn-reset-progress" class="ghost-btn menu-focusable" type="button" data-focus-idx="2">
+            <button id="btn-rules-menu" class="secondary-btn menu-focusable" type="button" data-focus-idx="2">
+              <span>📖</span> How to Play
+            </button>
+            <button id="btn-reset-progress" class="ghost-btn menu-focusable" type="button" data-focus-idx="3">
               Reset Saved Progress
             </button>
           </div>
@@ -221,6 +227,24 @@
             <button id="btn-retry-level" class="primary-btn" type="button">↻ Retry Level (R)</button>
             <button id="btn-gameover-levels" class="secondary-btn" type="button">Level Select</button>
             <button id="btn-gameover-menu" class="ghost-btn" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RULES / HOW TO PLAY MODAL -->
+      <section id="modal-rules" class="overlay-screen" role="dialog" aria-label="How to Play">
+        <div class="modal-card glass-panel rules-card">
+          <div class="game-id-tag">PERFORMER HANDBOOK</div>
+          <h2 class="panel-title">How to Play</h2>
+          <ul class="rules-list">
+            <li><strong>Active vs Rest Zone:</strong> Only beads below the Gold Bar add to each column's sum.</li>
+            <li><strong>Slide &amp; Balance:</strong> Move beads vertically or across columns using <kbd>Arrows</kbd> + <kbd>Space</kbd> or mouse/touch drag.</li>
+            <li><strong>Acoustic Dampeners:</strong> Red patrolling blocks cannot be crossed. Colliding costs points and mistakes.</li>
+            <li><strong>Unstable Floor:</strong> Cracked amber tiles crumble <strong>2.0 seconds</strong> after you step on them.</li>
+            <li><strong>Final Stage:</strong> Level 6 accelerates tempo and caps mistakes at 3.</li>
+          </ul>
+          <div class="modal-actions">
+            <button id="btn-close-rules" class="primary-btn" type="button">Got It</button>
           </div>
         </div>
       </section>

@@ -1461,9 +1461,26 @@
       if (handleMenuNavigation(e)) return;
     }
 
+    if (e.key === 'h' || e.key === 'H') {
+      const rulesModal = document.getElementById('modal-rules');
+      if (rulesModal && rulesModal.classList.contains('active')) {
+        e.preventDefault();
+        closeRulesModal();
+      } else if (game.state === STATES.PLAYING || game.state === STATES.MAIN_MENU) {
+        e.preventDefault();
+        openRulesModal();
+      }
+      return;
+    }
+
     // Global shortcuts across active states
     if (e.key === 'Escape') {
       e.preventDefault();
+      const rulesModal = document.getElementById('modal-rules');
+      if (rulesModal && rulesModal.classList.contains('active')) {
+        closeRulesModal();
+        return;
+      }
       if (game.state === STATES.PLAYING && !game.finaleAnim.active) {
         setGameState(STATES.PAUSED);
       } else if (game.state === STATES.PAUSED) {
@@ -2343,7 +2360,37 @@
     requestAnimationFrame(gameLoop);
   }
 
+  let stateBeforeRules = null;
+
+  function openRulesModal() {
+    const modal = document.getElementById('modal-rules');
+    if (!modal) return;
+    stateBeforeRules = game.state;
+    if (game.state === STATES.PLAYING && !game.finaleAnim.active) {
+      game.state = STATES.PAUSED;
+    }
+    modal.classList.add('active');
+  }
+
+  function closeRulesModal() {
+    const modal = document.getElementById('modal-rules');
+    if (!modal) return;
+    modal.classList.remove('active');
+    if (stateBeforeRules === STATES.PLAYING) {
+      game.state = STATES.PLAYING;
+    }
+    stateBeforeRules = null;
+  }
+
   function bindUIEvents() {
+    // Rules modal triggers
+    const rulesMenuBtn = document.getElementById('btn-rules-menu');
+    const rulesHudBtn = document.getElementById('btn-rules-hud');
+    const closeRulesBtn = document.getElementById('btn-close-rules');
+    if (rulesMenuBtn) rulesMenuBtn.addEventListener('click', openRulesModal);
+    if (rulesHudBtn) rulesHudBtn.addEventListener('click', openRulesModal);
+    if (closeRulesBtn) closeRulesBtn.addEventListener('click', closeRulesModal);
+
     // Main Menu buttons
     document.getElementById('btn-play').addEventListener('click', () => {
       startLevel(game.progress.unlockedLevel - 1);
