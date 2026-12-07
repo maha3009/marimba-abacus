@@ -632,7 +632,9 @@
       unlockedLevel: 1, // 1..6
       totalScore: 0,
       levelBestScores: [0, 0, 0, 0, 0, 0],
-      levelStars: [0, 0, 0, 0, 0, 0]
+      levelStars: [0, 0, 0, 0, 0, 0],
+      levelBestMoves: [0, 0, 0, 0, 0, 0],
+      levelBestTimes: [0, 0, 0, 0, 0, 0]
     };
   }
 
@@ -650,7 +652,13 @@
           : base.levelBestScores,
         levelStars: Array.isArray(parsed.levelStars) && parsed.levelStars.length === 6
           ? parsed.levelStars.map((n) => Math.max(0, Math.min(3, Number(n) || 0)))
-          : base.levelStars
+          : base.levelStars,
+        levelBestMoves: Array.isArray(parsed.levelBestMoves) && parsed.levelBestMoves.length === 6
+          ? parsed.levelBestMoves.map((n) => Number(n) || 0)
+          : base.levelBestMoves,
+        levelBestTimes: Array.isArray(parsed.levelBestTimes) && parsed.levelBestTimes.length === 6
+          ? parsed.levelBestTimes.map((n) => Number(n) || 0)
+          : base.levelBestTimes
       };
     } catch (_) {
       return createDefaultProgress();
@@ -1143,6 +1151,13 @@
     if (result.stars > game.progress.levelStars[idx]) {
       game.progress.levelStars[idx] = result.stars;
     }
+    if (game.moves > 0 && (game.progress.levelBestMoves[idx] === 0 || game.moves < game.progress.levelBestMoves[idx])) {
+      game.progress.levelBestMoves[idx] = game.moves;
+    }
+    const clearTime = Math.max(1, Math.round(game.elapsedTime));
+    if (game.progress.levelBestTimes[idx] === 0 || clearTime < game.progress.levelBestTimes[idx]) {
+      game.progress.levelBestTimes[idx] = clearTime;
+    }
     unlockNextLevel(cfg.id);
 
     if (idx === LEVELS.length - 1) {
@@ -1623,6 +1638,11 @@
       const unlocked = lvl.id <= game.progress.unlockedLevel;
       const stars = game.progress.levelStars[idx];
       const best = game.progress.levelBestScores[idx];
+      const bestMoves = game.progress.levelBestMoves[idx];
+      const bestTime = game.progress.levelBestTimes[idx];
+      const bestSummary = best > 0
+        ? `${best.toLocaleString()} pts${bestMoves ? ` • ${bestMoves}m` : ''}${bestTime ? ` • ${bestTime}s` : ''}`
+        : unlocked ? 'Ready' : 'Locked';
 
       const card = document.createElement('button');
       card.type = 'button';
@@ -1640,7 +1660,7 @@
         <div class="level-tags">${tagsHtml}</div>
         <div class="level-card-footer">
           <span class="card-stars">${renderStarsHTML(stars)}</span>
-          <span>${best > 0 ? `Best: ${best.toLocaleString()}` : unlocked ? 'Ready' : 'Locked'}</span>
+          <span>${bestSummary}</span>
         </div>
       `;
 
