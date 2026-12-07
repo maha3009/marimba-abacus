@@ -750,6 +750,7 @@
     game.heldBeadId = null;
     game.heldBeadOrigin = null;
     game.isPointerDragging = false;
+    game.moveHistory = [];
     game.timeRemaining = cfg.timeLimit;
     game.elapsedTime = 0;
     game.moves = 0;
@@ -1200,6 +1201,11 @@
         return false;
       }
 
+      const prevMalletCol = game.mallet.col;
+      const prevMalletRow = game.mallet.row;
+      const fromCol = held.col;
+      const fromRow = held.row;
+
       game.mallet.col = nextCol;
       game.mallet.row = nextRow;
       held.col = nextCol;
@@ -1208,6 +1214,15 @@
       game.mallet.strikeAnim = 0.55;
       game.moves += 1;
       game.attemptScore += 10;
+      game.moveHistory.push({
+        beadId: held.id,
+        fromCol,
+        fromRow,
+        toCol: nextCol,
+        toRow: nextRow,
+        prevMalletCol,
+        prevMalletRow
+      });
 
       triggerTileStep(nextCol, nextRow);
       AudioEngine.playBeadSlide(held.value, nextCol);
@@ -1227,6 +1242,38 @@
       triggerTileStep(nextCol, nextRow);
       return true;
     }
+  }
+
+  function undoLastMove() {
+    if (game.state !== STATES.PLAYING || game.finaleAnim.active) return false;
+    if (!game.moveHistory || game.moveHistory.length === 0) {
+      AudioEngine.playIncorrectMove();
+      return false;
+    }
+
+    const last = game.moveHistory[game.moveHistory.length - 1];
+    const bead = game.beads.find((b) => b.id === last.beadId);
+    if (!bead || isTileCrumbled(last.fromCol, last.fromRow) ||
+        getBeadAt(last.fromCol, last.fromRow, bead.id) ||
+        isDampenerBlockingCell(last.fromCol, last.fromRow)) {
+      AudioEngine.playIncorrectMove();
+      spawnFloatingText(game.mallet.col, game.mallet.row, 'CANNOT UNDO', '#ff6b6b');
+      return false;
+    }
+
+    game.moveHistory.pop();
+    bead.col = last.fromCol;
+    bead.row = last.fromRow;
+    bead.pulse = 1;
+    game.mallet.col = last.prevMalletCol;
+    game.mallet.row = last.prevMalletRow;
+    game.heldBeadId = null;
+    game.heldBeadOrigin = null;
+    game.attemptScore = Math.max(0, game.attemptScore - 10);
+    AudioEngine.playBeadSlide(bead.value, bead.col);
+    updateGameplayHUD();
+    renderColumnLedgerChips();
+    return true;
   }
 
   function toggleGrabBead() {
@@ -1421,6 +1468,14 @@
         setGameState(STATES.PAUSED);
       } else if (game.state === STATES.PAUSED) {
         setGameState(STATES.PLAYING);
+      }
+      return;
+    }
+
+    if (e.key === 'z' || e.key === 'Z') {
+      if (game.state === STATES.PLAYING && !game.finaleAnim.active) {
+        e.preventDefault();
+        undoLastMove();
       }
       return;
     }
@@ -2303,6 +2358,12 @@
     });
 
     // HUD buttons
+    const undoBtn = document.getElementById('btn-undo-hud');
+    if (undoBtn) {
+      undoBtn.addEventListener('click', () => {
+        undoLastMove();
+      });
+    }
     document.getElementById('btn-restart-hud').addEventListener('click', () => {
       startLevel(game.currentLevelIndex);
     });
@@ -2416,7 +2477,8 @@
     getState: () => game.state,
     getCurrentLevel: () => (game.levelConfig ? game.levelConfig.id : 0),
     getSums: () => calculateColumnSums(),
-    getProgress: () => ({ ...game.progress })
+    getProgress: () => ({ ...game.progress }),
+    undoLastMove: () => undoLastMove()
   };
 
   initGame();

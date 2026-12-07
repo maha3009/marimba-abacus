@@ -46,6 +46,9 @@
           <button id="btn-mute-hud" class="icon-btn" type="button" aria-label="Toggle Mute" title="Mute / Unmute">🔊</button>
           <input id="volume-slider-hud" class="volume-slider" type="range" min="0" max="100" value="65" aria-label="Volume" />
         </div>
+        <button id="btn-undo-hud" class="hud-btn" type="button" title="Undo Bead Slide (Z)">
+          <span>↩</span> Undo
+        </button>
         <button id="btn-restart-hud" class="hud-btn" type="button" title="Restart Level (R)">
           <span>↻</span> Restart
         </button>
@@ -262,7 +265,7 @@
     <!-- Bottom Helper Strip during gameplay -->
     <footer id="bottom-bar" class="bottom-bar hidden">
       <span id="bottom-hint">Move mallet with Arrow Keys &amp; Space, or click &amp; drag beads into the glowing Active Zone below the Gold Bar.</span>
-      <span class="bottom-shortcuts"><kbd>R</kbd> Restart • <kbd>Esc</kbd> Pause</span>
+      <span class="bottom-shortcuts"><kbd>Z</kbd> Undo • <kbd>R</kbd> Restart • <kbd>Esc</kbd> Pause</span>
     </footer>
   </div>
 
